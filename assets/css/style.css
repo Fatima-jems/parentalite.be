@@ -2679,7 +2679,7 @@ body#navigation.dropdown-toggle.active:after {
 
 #navbarNavMobile{
     position:relative;
-    overflow:hidden;
+    /* overflow:hidden; */
 }
 
 #navbarNavMobile>.navbar-nav{
@@ -2716,11 +2716,24 @@ body#navigation.dropdown-toggle.active:after {
 }
 
 .navbar-mobile.open {
-    height: calc(100% - 40px);
+     /* Menu ouvert : fixé à l'écran et défilable en entier,
+       pour rester complètement visible jusqu'à 400 % de zoom */
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    bottom: 20px;
+    left: 20px;
+    height: auto;
     border-radius: 16px;
     border: 1px solid var(--color-stroke-main);
-    overflow: hidden;
-    z-index: 800
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1100
+}
+
+.navbar-mobile.open .navbar {
+    min-height: 100%;
 }
 
 .navbar-mobile.open:after {
@@ -2752,8 +2765,11 @@ body#navigation.dropdown-toggle.active:after {
 .navbar-mobile .navbar .navbar-top {
     padding: 24px 20px;
     display: flex;
+    flex-wrap: wrap; /* pas de débordement horizontal au zoom */
+    align-items: center;
+    gap: 8px 16px;
     justify-content: space-between;
-    width: 100%
+    width: 100%;
 }
 
 .navbar-mobile .navbar .navbar-top span {
@@ -2802,8 +2818,9 @@ body#navigation.dropdown-toggle.active:after {
 
 
 .navbar-mobile .navbar .navbar-nav {
-    overflow-y: scroll;
-    height: calc(100vh - 184px)
+    /* overflow-y: scroll;
+    height: calc(100vh - 184px) */
+    width: 100%;
 }
 
 .navbar-mobile .navbar .nav-item {
@@ -4664,3 +4681,100 @@ form:has(#parent:checked) .form-pro {
 .theme-header:not(.collapsed) .theme-icon {
     transform: rotate(180deg);
 }
+
+
+
+
+/* =========================================================
+   ACCESSIBILITÉ – NAVIGATION MOBILE / ZOOM
+   ========================================================= */
+
+/* Bloque le défilement de la page quand le menu est ouvert */
+body.no-scroll {
+    overflow: hidden;
+}
+
+/* La règle globale "button:focus { outline: 0 }" supprimait le focus visible */
+.navbar-mobile .nav-toggle:focus-visible,
+.navbar-mobile .nav-link-overlay:focus-visible,
+.navbar-mobile .nav-close-overlay:focus-visible,
+.navbar-mobile .nav-item a:focus-visible {
+    outline: 3px solid var(--color-purple-interactive);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.navbar-mobile .nav-close-overlay:focus-visible {
+    outline-offset: -3px;
+}
+
+/* Libellés longs : retour à la ligne plutôt que débordement */
+.navbar-mobile .navbar .nav-item a,
+.navbar-mobile .navbar .nav-link-overlay {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+/* .btn--md fixe 64px : le texte pourrait être coupé au zoom */
+.navbar-mobile .tab-searchForm .btn {
+    height: auto;
+    min-height: 64px;
+    white-space: normal;
+}
+
+/* Zoom fort (ex. 400 % sur 1280 px => fenêtre ≈ 320 × 160 px) :
+   on compacte le menu ouvert pour que les liens soient visibles
+   immédiatement et pas seulement l'en-tête "parentalité.be / ✕".
+   Sans effet sur un affichage mobile normal. */
+@media (max-width: 991.98px) and (max-height: 500px) {
+    .navbar-mobile.open {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        margin: 0;
+        border-radius: 0;
+    }
+
+    .navbar-mobile.open .navbar {
+        border-radius: 0;
+    }
+
+    .navbar-mobile.open .navbar .navbar-top {
+        flex-wrap: nowrap;
+        padding: 8px 16px;
+    }
+
+    .navbar-mobile.open .navbar .navbar-top span {
+        font-size: 1.125rem;
+    }
+
+    .navbar-mobile.open .navbar .nav-toggle {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .navbar-mobile.open .navbar .nav-item {
+        padding: 12px 16px;
+    }
+
+    .navbar-mobile.open .navbar .nav-item.is-open {
+        padding: 0;
+    }
+
+    .navbar-mobile.open .navbar .nav-item .nav-close-overlay {
+        padding: 12px 16px;
+    }
+
+    .navbar-mobile.open .navbar .tab-search .tab-searchForm {
+        padding: 16px;
+    }
+
+    .navbar-mobile.open .tab-tags {
+        padding: 16px;
+    }
+}
+
